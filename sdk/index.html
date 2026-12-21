@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SM SDK — geliştirici rehberi</title>
+<style>
+  body { margin: 0; font-family: -apple-system, system-ui, Segoe UI, Roboto, sans-serif; color: #1c1c1f; line-height: 1.6; }
+  main { max-width: 720px; margin: 0 auto; padding: 32px 24px; }
+  h1 { margin-top: 0; } h2 { margin-top: 32px; }
+  pre { background: #f2f2f5; padding: 14px; border-radius: 12px; overflow-x: auto; font-size: 14px; }
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; }
+  td, th { text-align: left; padding: 6px 10px; border-bottom: 1px solid #eee; }
+</style>
+</head>
+<body>
+<main>
+<h1>SM SDK 1.0</h1>
+<p>SM NETWORK uygulamasının <b>Uygulamalar</b> bölümündeki SM Browser'da açılan web uygulamaları, bu küçük kütüphaneyle kullanıcının SM hesabını tanır. Uygulamanın listede görünmesi için SM NETWORK ekibinin onayı gerekir.</p>
+
+<h2>1. Kütüphaneyi ekle</h2>
+<pre><code>&lt;script src="https://neweradijital.github.io/sm-network-app/sdk/sm-sdk.js"&gt;&lt;/script&gt;</code></pre>
+
+<h2>2. SM ile giriş</h2>
+<pre><code>SM.authenticate().then(function (user) {
+  console.log('Merhaba @' + user.username);
+}).catch(function (e) {
+  // e.message: 'user_denied' | 'not_in_sm_browser' | 'timeout'
+});</code></pre>
+<p>Kullanıcıya ilk seferde izin sorulur; izin verirse bir daha sorulmaz.</p>
+
+<h2>3. SM ile ödeme</h2>
+<pre><code>SM.createPayment({ amount: 1, memo: 'Ürün adı' })</code></pre>
+<p>Cüzdan transferi açılana kadar <code>payments_not_available</code> hatası döner.</p>
+
+<h2>Hata kodları</h2>
+<table>
+<tr><th>Kod</th><th>Anlamı</th></tr>
+<tr><td><code>not_in_sm_browser</code></td><td>Sayfa SM NETWORK içinde açılmamış</td></tr>
+<tr><td><code>user_denied</code></td><td>Kullanıcı izin vermedi</td></tr>
+<tr><td><code>payments_not_available</code></td><td>Ödemeler henüz kapalı</td></tr>
+<tr><td><code>timeout</code></td><td>2 dakika içinde yanıt gelmedi</td></tr>
+</table>
+
+<h2>Örnek</h2>
+<p><a href="../apps/hello/">SM Merhaba</a> örnek uygulamasının kaynağına bakabilirsin.</p>
+</main>
+</body>
+</html>

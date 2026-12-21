@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SM Merhaba</title>
+<style>
+  body { margin: 0; font-family: -apple-system, system-ui, Segoe UI, Roboto, sans-serif; background: #fff; color: #1c1c1f; }
+  main { max-width: 420px; margin: 0 auto; padding: 32px 24px; text-align: center; }
+  img { width: 96px; height: 96px; object-fit: contain; }
+  h1 { font-size: 24px; margin: 16px 0 8px; }
+  p { color: #6b6b73; line-height: 1.5; }
+  button { display: block; width: 100%; margin-top: 12px; padding: 14px; border: 0; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer; }
+  .main { background: #1f7ae0; color: #fff; }
+  .alt { background: #f2f2f5; color: #1c1c1f; }
+  #out { margin-top: 20px; min-height: 24px; font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+  <img src="../../assets/assets/logo.png" alt="SM NETWORK">
+  <h1 id="title">SM Merhaba</h1>
+  <p id="intro">SM Browser'ın nasıl çalıştığını gösteren örnek uygulama.</p>
+  <button class="main" id="login">SM ile giriş yap</button>
+  <button class="alt" id="pay">1 SM ödemeyi dene</button>
+  <div id="out"></div>
+  <p id="status" style="font-size:13px"></p>
+</main>
+<script src="../../sdk/sm-sdk.js"></script>
+<script>
+  var tr = (navigator.language || 'tr').toLowerCase().indexOf('tr') === 0;
+  var T = tr ? {
+    title: 'SM Merhaba', intro: "SM Browser'ın nasıl çalıştığını gösteren örnek uygulama.",
+    login: 'SM ile giriş yap', pay: '1 SM ödemeyi dene', hello: 'Merhaba @{u}!',
+    denied: 'Giriş izni verilmedi.', notIn: 'Bu sayfayı SM NETWORK uygulamasının içinden aç.',
+    paySoon: 'SM ile ödeme, cüzdan transferi açıldığında kullanılabilecek.', err: 'Bir hata oldu: ',
+    wait: 'Bekleniyor…', ok: '● SM Browser bağlı', no: '○ SM Browser bağlantısı yok', timeout: 'SM yanıt vermedi. Sayfayı yenile.'
+  } : {
+    title: 'SM Hello', intro: 'A sample app that shows how SM Browser works.',
+    login: 'Sign in with SM', pay: 'Try a 1 SM payment', hello: 'Hello @{u}!',
+    denied: 'Sign-in was not allowed.', notIn: 'Open this page inside the SM NETWORK app.',
+    paySoon: 'Paying with SM will be available when wallet transfers open.', err: 'Something went wrong: ',
+    wait: 'Waiting…', ok: '● Connected to SM Browser', no: '○ Not connected to SM Browser', timeout: 'SM did not respond. Reload the page.'
+  };
+  document.getElementById('title').textContent = T.title;
+  document.getElementById('intro').textContent = T.intro;
+  document.getElementById('login').textContent = T.login;
+  document.getElementById('pay').textContent = T.pay;
+  var out = document.getElementById('out');
+  function show(msg) { out.textContent = msg; }
+  function fail(e) {
+    var c = e && e.message;
+    if (c === 'user_denied') show(T.denied);
+    else if (c === 'not_in_sm_browser') show(T.notIn);
+    else if (c === 'payments_not_available') show(T.paySoon);
+    else if (c === 'timeout') show(T.timeout);
+    else show(T.err + c);
+  }
+  document.getElementById('login').addEventListener('click', function () {
+    show(T.wait);
+    SM.authenticate().then(function (r) { show(T.hello.replace('{u}', r.username)); }, fail);
+  });
+  document.getElementById('pay').addEventListener('click', function () {
+    show(T.wait);
+    SM.createPayment({ amount: 1, memo: 'SM Merhaba' }).then(function () { show('OK'); }, fail);
+  });
+  var st = document.getElementById('status');
+  if (!SM.isInSMBrowser()) { show(T.notIn); st.textContent = T.no; }
+  else SM.ping().then(function () { st.textContent = T.ok; st.style.color = '#1f7ae0'; },
+                      function () { st.textContent = T.no; st.style.color = '#b91c1c'; });
+</script>
+</body>
+</html>
